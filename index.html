@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang='tr'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Sistem Zeynep | Sürüm 1.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Montserrat:wght@300;400;600&display=swap');
+
+        :root {
+            --neon-pembe: #ff2a6d;
+            --siber-mavi: #05d9e8;
+            --karanlik: #02060f;
+            --terminal-yesil: #00ff41;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--karanlik);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Matrix Arka Plan */
+        #matrix-tuvali {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            opacity: 0.15;
+        }
+
+        /* Gelismis Terminal Ekrani ve Sifre */
+        #kilit-ekrani {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: transform 1s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+
+        .siber-panel {
+            background: rgba(0, 20, 10, 0.9);
+            border: 2px solid var(--terminal-yesil);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.2);
+            text-align: center;
+            font-family: 'Fira Code', monospace;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .log-metni {
+            color: var(--terminal-yesil);
+            text-align: left;
+            margin-bottom: 20px;
+            min-height: 100px;
+            line-height: 1.6;
+        }
+
+        #sifre-kutusu {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--terminal-yesil);
+            color: var(--terminal-yesil);
+            font-family: 'Fira Code', monospace;
+            font-size: 1.2em;
+            text-align: center;
+            padding: 5px;
+            outline: none;
+            width: 200px;
+            margin-top: 20px;
+            display: none;
+            letter-spacing: 5px;
+        }
+
+        #hata-mesaji {
+            color: #ff003c;
+            margin-top: 10px;
+            font-size: 0.8em;
+            min-height: 20px;
+        }
+
+        /* Ana Icerik */
+        #ana-icerik {
+            display: none;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+
+        /* Hemsire Tarama Modulu */
+        .tarama-merkezi {
+            margin: 100px auto;
+            text-align: center;
+            background: rgba(255, 42, 109, 0.05);
+            border: 1px solid var(--neon-pembe);
+            padding: 50px 20px;
+            border-radius: 20px;
+            max-width: 600px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(255, 42, 109, 0.1);
+        }
+
+        .tarama-merkezi h2 {
+            font-family: 'Fira Code', monospace;
+            color: var(--neon-pembe);
+        }
+
+        .parmak-izi {
+            font-size: 5em;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .parmak-izi:active {
+            transform: scale(0.9);
+            text-shadow: 0 0 30px var(--neon-pembe);
+        }
+
+        .tarayici-cizgisi {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: var(--siber-mavi);
+            box-shadow: 0 0 15px var(--siber-mavi);
+            display: none;
+            animation: tarama 2s linear infinite;
+        }
+
+        @keyframes tarama {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        #teshis-sonucu {
+            margin-top: 30px;
+            font-size: 1.5em;
+            color: var(--terminal-yesil);
+            min-height: 40px;
+            font-family: 'Fira Code', monospace;
+            text-shadow: 0 0 10px var(--terminal-yesil);
+        }
+
+        /* Kartlar ve Icerikler */
+        .hikaye-karti {
+            background: rgba(10, 20, 30, 0.6);
+            border-left: 5px solid var(--siber-mavi);
+            margin: 40px auto;
+            padding: 30px;
+            max-width: 800px;
+            border-radius: 0 15px 15px 0;
+            backdrop-filter: blur(5px);
+            transition: transform 0.4s;
+        }
+
+        .hikaye-karti:hover {
+            transform: translateX(15px);
+            border-left-color: var(--neon-pembe);
+            background: rgba(15, 25, 35, 0.8);
+        }
+
+        .vurgu { color: var(--neon-pembe); font-weight: bold; }
+        .sari-lacivert { color: #fce300; text-shadow: 1px 1px 0px #001e61; font-weight: bold; }
+
+        /* Muzik Calar */
+        .muzik-kutusu {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid var(--siber-mavi);
+            padding: 10px 20px;
+            border-radius: 30px;
+            z-index: 100;
+        }
+        audio { height: 30px; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id='matrix-tuvali'></canvas>
+
+    <div id='kilit-ekrani'>
+        <div class='siber-panel'>
+            <div id='log-ekrani' class='log-metni'></div>
+            <input type='password' id='sifre-kutusu' placeholder='GGMMAAAA' maxlength='8' autocomplete='off'>
+            <div id='hata-mesaji'></div>
+        </div>
+    </div>
+
+    <div id='ana-icerik'>
+        
+        <div class='muzik-kutusu'>
+            <div id='calan-sarki-metni' style='font-size:0.8em; margin-bottom:5px; color:var(--siber-mavi); text-align:center;'>Yayında: Emir Can İğrek - Müzik Kutusu</div>
+            <audio id='ses-sistemi' controls>
+                <source src='muzikler/muzik-kutusu.mp3' type='audio/mpeg'>
+            </audio>
+        </div>
+
+        <h1 style='text-align:center; margin-top:50px; font-size:3em; color:var(--neon-pembe); text-shadow:0 0 20px var(--neon-pembe);'>Zeynep & Levent</h1>
+        <p style='text-align:center; color:var(--siber-mavi); font-family:monospace;'>Sonsuz Döngü Başlatıldı...</p>
+
+        <div class='tarama-merkezi'>
+            <div class='tarayici-cizgisi' id='cizgi'></div>
+            <h2>KALP RİTMİ ANALİZ MODÜLÜ</h2>
+            <p>Lütfen parmak izine basılı tutarak nöbet yorgunluğunu ve kalp atışını ölçün.</p>
+            <div class='parmak-izi' id='buton-tarama'>👆</div>
+            <div id='teshis-sonucu'></div>
+        </div>
+
+        <div class='hikaye-karti'>
+            <h3 style='color:var(--siber-mavi);'>15 Şubat: İlk Ping</h3>
+            <p>Telegram üzerinden sunucuya ilk paket gönderildi. <span class='vurgu'>İnce düşünmüşsün, yazılanlar da güzeldi...</span> cevabı alındığında anladım ki, bu bağlantı ömür boyu kopmayacak.</p>
+        </div>
+
+        <div class='hikaye-karti'>
+            <h3 style='color:var(--siber-mavi);'>Niğde - Yurtdışı Hattı</h3>
+            <p>Ben yurtdışına uzaktan çalışıp kodları derlerken, benim kalbim çoktan Niğde sınırlarında mesaiye başlamıştı bile. Sen hastanede şifa dağıtırken, ben senin o tatlı yorgunluğunu ekranın öte ucundan hissettim.</p>
+        </div>
+
+        <div class='hikaye-karti'>
+            <h3 style='color:var(--siber-mavi);'>Oyunlar, Kortlar ve Renkler</h3>
+            <p>8 Ball Pool masasında başlayan rekabetimiz, satranç tahtasında zeka şovuna dönüştü. İleride sana tenis oynamayı da öğreteceğim, o kortlarda hızım sana koşarkenki hızımın yanında yavaş kalsa da... Benim renklerim <span class='sari-lacivert'>Sarı Lacivert</span> olabilir ama seninle hayatım rengarenk oldu.</p>
+        </div>
+
+        <div class='hikaye-karti' style='border-left-color:var(--neon-pembe); box-shadow:0 0 30px rgba(255, 42, 109, 0.2);'>
+            <h3 style='color:var(--neon-pembe); font-size:2em;'>17 Mart: O Büyük Gece</h3>
+            <p><span class='vurgu'>Sevgilim olmanı istiyorum. Hem de tüm kalbimle.</span> Öğrenci sevgilin var diye yaptığın o tatlı şaka, hayatımda aldığım en güzel terfi oldu. Gamestore projeleri, Azure sunucuları bir yana; benim en büyük ve kusursuz projem sensin Zeynepcim.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Matrix Animasyonu
+        const tuval = document.getElementById('matrix-tuvali');
+        const baglam = tuval.getContext('2d');
+        tuval.width = window.innerWidth;
+        tuval.height = window.innerHeight;
+
+        const harfler = 'ZEYNEPLEVENT170326'.split('');
+        const fontBoyutu = 16;
+        const sutunlar = tuval.width / fontBoyutu;
+        const dususler = [];
+        
+        for (let x = 0; x < sutunlar; x++) { dususler[x] = 1; }
+
+        function matrixCiz() {
+            baglam.fillStyle = 'rgba(2, 6, 15, 0.05)';
+            baglam.fillRect(0, 0, tuval.width, tuval.height);
+            baglam.fillStyle = '#ff2a6d';
+            baglam.font = fontBoyutu + 'px monospace';
+
+            for (let i = 0; i < dususler.length; i++) {
+                const metin = harfler[Math.floor(Math.random() * harfler.length)];
+                baglam.fillText(metin, i * fontBoyutu, dususler[i] * fontBoyutu);
+                
+                if (dususler[i] * fontBoyutu > tuval.height && Math.random() > 0.975) {
+                    dususler[i] = 0;
+                }
+                dususler[i]++;
+            }
+        }
+        setInterval(matrixCiz, 40);
+
+        // Terminal ve Sifre Mantigi
+        const logEkrani = document.getElementById('log-ekrani');
+        const sifreKutusu = document.getElementById('sifre-kutusu');
+        const hataMesaji = document.getElementById('hata-mesaji');
+        
+        const loglar = [
+            '> SUNUCU BAĞLANTISI: AKTİF',
+            '> HEDEF KALP: ZEYNEP',
+            '> GÜVENLİK DUVARI: AŞILDI',
+            '> UYARI: BU ALAN SADECE İKİ KİŞİYE AİTTİR.',
+            '> LÜTFEN BİZİM İÇİN EN ÖZEL OLAN O TARİHİ GİRİNİZ (GGAAYYYY):'
+        ];
+
+        let satir = 0;
+        let harf = 0;
+
+        function logYaz() {
+            if (satir < loglar.length) {
+                if (harf < loglar[satir].length) {
+                    logEkrani.innerHTML += loglar[satir].charAt(harf);
+                    harf++;
+                    setTimeout(logYaz, 30);
+                } else {
+                    logEkrani.innerHTML += '<br>';
+                    satir++;
+                    harf = 0;
+                    setTimeout(logYaz, 300);
+                }
+            } else {
+                sifreKutusu.style.display = 'inline-block';
+                sifreKutusu.focus();
+            }
+        }
+        
+        setTimeout(logYaz, 500);
+
+        // Sarki Listesi ve Oynatici Mantigi
+        const sarkiListesi = [
+            { ad: 'Emir Can İğrek - Müzik Kutusu', dosya: 'muzikler/muzik-kutusu.mp3' },
+            { ad: 'Madrigal - Seni Dert Etmeler', dosya: 'muzikler/Madrigal - Seni Dert Etmeler (Official Audio).mp3' },
+            { ad: 'Pinhâni - Hele Bi Gel', dosya: 'muzikler/Pinhâni - Hele Bi Gel.mp3' },
+            { ad: 'Yalın - Keşke', dosya: 'muzikler/Yalın - Keşke (Official Video).mp3' },
+            { ad: 'Pinhani - Ne Güzel Gündün', dosya: 'muzikler/ne-guzel-gundun.mp3' },
+            { ad: 'Yalın - Yaz Gülü', dosya: 'muzikler/yaz-gulu.mp3' }
+        ];
+
+        let aktifSarki = 0;
+        const sesSistemi = document.getElementById('ses-sistemi');
+        const calanMetni = document.getElementById('calan-sarki-metni');
+
+        sesSistemi.addEventListener('ended', function() {
+            aktifSarki++;
+            if (aktifSarki >= sarkiListesi.length) {
+                aktifSarki = 0;
+            }
+            sesSistemi.src = sarkiListesi[aktifSarki].dosya;
+            calanMetni.innerText = 'Yayında: ' + sarkiListesi[aktifSarki].ad;
+            sesSistemi.play();
+        });
+
+        sifreKutusu.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                const girilen = sifreKutusu.value;
+                if (girilen === '17032026') {
+                    document.getElementById('kilit-ekrani').style.transform = 'translateY(-100vh)';
+                    setTimeout(function() {
+                        const icerik = document.getElementById('ana-icerik');
+                        icerik.style.display = 'block';
+                        setTimeout(function() { icerik.style.opacity = '1'; }, 100);
+                        sesSistemi.play();
+                    }, 1000);
+                } else {
+                    hataMesaji.innerText = 'Erişim Reddedildi! İpucu: O büyük gece ne zamandı?';
+                    sifreKutusu.value = '';
+                    setTimeout(function() { hataMesaji.innerText = ''; }, 3000);
+                }
+            }
+        });
+
+        // EKG Tarama Modulu Islemleri
+        const taramaButonu = document.getElementById('buton-tarama');
+        const taramaCizgisi = document.getElementById('cizgi');
+        const teshisEkrani = document.getElementById('teshis-sonucu');
+        let basiliTutmaSuresi;
+
+        taramaButonu.addEventListener('mousedown', function() {
+            taramaCizgisi.style.display = 'block';
+            teshisEkrani.innerText = 'Analiz yapılıyor... Bekleyiniz.';
+            teshisEkrani.style.color = 'var(--siber-mavi)';
+            
+            basiliTutmaSuresi = setTimeout(function() {
+                taramaCizgisi.style.display = 'none';
+                teshisEkrani.style.color = 'var(--terminal-yesil)';
+                teshisEkrani.innerText = 'TEŞHİS: Levent`i Çok Seviyor!';
+            }, 3000);
+        });
+
+        taramaButonu.addEventListener('mouseup', function() {
+            clearTimeout(basiliTutmaSuresi);
+            taramaCizgisi.style.display = 'none';
+            if (teshisEkrani.innerText === 'Analiz yapılıyor... Bekleyiniz.') {
+                teshisEkrani.innerText = 'İşlem iptal edildi. Yeterince uzun basmadın!';
+                teshisEkrani.style.color = '#ff003c';
+            }
+        });
+        
+        // Mobiller icin dokunmatik destegi
+        taramaButonu.addEventListener('touchstart', function(e) { e.preventDefault(); taramaButonu.dispatchEvent(new Event('mousedown')); });
+        taramaButonu.addEventListener('touchend', function(e) { e.preventDefault(); taramaButonu.dispatchEvent(new Event('mouseup')); });
+
+    </script>
+</body>
+</html>
